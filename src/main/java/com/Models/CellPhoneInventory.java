@@ -2,11 +2,12 @@ package com.Models;
 
 import lombok.Data;
 import java.util.ArrayList;
+import java.util.List;
 
 @Data
 public class CellPhoneInventory {
 
-  private ArrayList<CellPhone> CellPhones;
+  private List<CellPhone> CellPhones;
 
   public CellPhoneInventory() {
 
@@ -14,7 +15,7 @@ public class CellPhoneInventory {
 
   }
 
-  public ArrayList<CellPhone> getCellPhones() {
+  public List<CellPhone> getCellPhones() {
 
     return this.CellPhones;
   }

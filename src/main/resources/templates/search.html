@@ -1,0 +1,51 @@
+<html xmlns="https://www.w3.org/1999/xhtml/" xmlns:th=xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+  layout:decorate="~{layout.html}">
+<div th:fragment="search">
+  Search results here
+
+  <div id="InputParameterWrapper">
+    <div class="container text-center">
+      <div class="row">
+        <div class="col">
+          1 of 3
+        </div>
+        <div class="col-6">
+          <label id="priceRangeLabel" for="priceRange" class="form-label">Maximum Price: $</label>
+          <input type="range" class="form-range" th:min="${inputParameters.minPrice}"
+            th:max="${inputParameters.maxPrice}" step="100" onChange="setPriceRangeValue()" id="priceRange">
+        </div>
+        <div class="col">
+          3 of 3
+        </div>
+      </div>
+      <div class="row">
+        <div class="col">
+          1 of 3
+        </div>
+        <div class="col-5">
+          <label id="storageSpaceLabel" for="storageSpaceRange" class="form-label">Maximum Storage Space:</label>
+          <input type="range" class="form-range" th:min="${inputParameters.minStorageSpace}"
+            th:max="${inputParameters.maxStorageSpace}" step="100" onChange="setSpaceRangeValue()" id="spaceRange">
+        </div>
+        <div class="col">
+          3 of 3
+        </div>
+      </div>
+    </div>
+
+
+
+  </div>
+
+  <script>
+    function setPriceRangeValue() {
+      $("#priceRangeLabel").text("Maximum Price: $" + $("#priceRange").val());
+    }
+
+    function setSpaceRangeValue() {
+      $("#storageSpaceLabel").text("Maximum Storage Space: " + $("#spaceRange").val() + "GB");
+    }
+  </script>
+</div>
+
+</html>
