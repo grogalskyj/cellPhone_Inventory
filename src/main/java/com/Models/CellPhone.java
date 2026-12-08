@@ -12,7 +12,7 @@ public class CellPhone {
 
   private String Color;
 
-  private double Price;
+  private Double Price;
 
   // #region Constructors
   public CellPhone() {
@@ -47,7 +47,7 @@ public class CellPhone {
     this.Color = color;
   }
 
-  public void setPrice(float price) {
+  public void setPrice(Double price) {
     this.Price = price;
   }
 
@@ -64,13 +64,39 @@ public class CellPhone {
 
   }
 
-  public String getColor(String color) {
+  public String getColor() {
     return this.Color;
   }
 
-  public double getPrice() {
+  public Double getPrice() {
     return this.Price;
   }
   // #endregion
 
+  public Integer TryParseIntStorage() {
+    /// Precondition:
+    // assume format is as follows: 'xxx YB' where x's are digits and 'YB' is units
+    /// return value is converted to GB units
+    try {
+      String[] parser = this.StorageSpace.trim().split(" ");
+      Integer number = Integer.parseInt(parser[0]);
+      String unit = parser[1];
+      if (unit.equals("GB")) {
+        return number;
+      }
+      if (unit.equals("TB")) {
+        return number * 1000;
+      }
+
+      if (unit.equals("MB")) {
+        return number / 1000;
+      }
+    } catch (NumberFormatException e) {
+      System.out.println("Invalid number format");
+      return 0;
+
+    }
+    return null;
+
+  }
 }

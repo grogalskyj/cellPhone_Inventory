@@ -2,11 +2,14 @@ package com.Models;
 
 import lombok.Data;
 import java.util.ArrayList;
+import java.util.List;
+
+import groovyjarjarpicocli.CommandLine.Help.TextTable.Cell;
 
 @Data
 public class CellPhoneInventory {
 
-  private ArrayList<CellPhone> CellPhones;
+  private List<CellPhone> CellPhones;
 
   public CellPhoneInventory() {
 
@@ -14,7 +17,12 @@ public class CellPhoneInventory {
 
   }
 
-  public ArrayList<CellPhone> getCellPhones() {
+  public CellPhoneInventory(List<CellPhone> cellPhones) {
+
+    this.CellPhones = cellPhones;
+  }
+
+  public List<CellPhone> getCellPhones() {
 
     return this.CellPhones;
   }
@@ -27,5 +35,9 @@ public class CellPhoneInventory {
   public void addCellPhone(CellPhone cellPhone) {
     this.CellPhones.add(cellPhone);
   }
+
+  // public CellPhoneInventory filterCellPhoneInventory(InputParameters filters) {
+
+  // }
 
 }

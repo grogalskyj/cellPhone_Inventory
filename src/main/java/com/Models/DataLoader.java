@@ -5,17 +5,19 @@ import java.io.FileNotFoundException;
 import java.util.ArrayList;
 import java.util.Scanner;
 
-public final class DataLoader {
+public class DataLoader {
 
   private static String dataPath = "Data\\cellphonedata.txt";
 
   public static CellPhoneInventory _cellPhoneInventory = loadCellPhoneInventoryData();
 
+  public static InputParameters _InputParametersFullSet = new InputParameters(_cellPhoneInventory);
+
   private DataLoader() {
 
   }
 
-  protected static CellPhoneInventory loadCellPhoneInventoryData() {
+  private static CellPhoneInventory loadCellPhoneInventoryData() {
     try {
 
       try (Scanner fileScan = new Scanner(new File(dataPath))) {

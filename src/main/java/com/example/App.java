@@ -13,11 +13,6 @@ import com.Models.DataLoader;
 @SpringBootApplication
 public class App {
 
-	@RequestMapping("/home")
-	String home() {
-		return "Hello World!";
-	}
-
 	public static void main(String[] args) {
 
 		SpringApplication.run(App.class, args);

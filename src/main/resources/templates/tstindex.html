@@ -1,28 +1,59 @@
 <html xmlns="https://www.w3.org/1999/xhtml/" xmlns:th=xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
   layout:decorate="~{layout.html}">
-<main layout:fragment="content">
 
-  <head>
-    <title>GFG2</title>
-  </head>
 
-  <body>
-    <div id="one">
-      <h2 th:text="${message}">
-        <span>message will print here</span>
-      </h2>
+
+<body>
+
+
+  <main>
+
+    <div th:fragment="results">
+
+      <head>
+        <title>Cell Phone Inventory</title>
+      </head>
+
+      <div id="cellPhoneInventoryWrapper" style="margin:10%">
+        <table id="cellPhoneInventoryTable" class="display" style="width:100%">
+          <thead>
+            <tr>
+              <th>Company</th>
+              <th>Model</th>
+              <th>Storage Space</th>
+              <th>Color</th>
+              <th>Price</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr th:each="cellPhone:${cellPhoneInventory}">
+              <td th:text=" ${cellPhone.Company}">
+              </td>
+              <td th:text="${cellPhone.Model}"></td>
+              <td th:text="${cellPhone.StorageSpace}"></td>
+              <td th:text=" ${cellPhone.Color}"></td>
+              <td th:text=" ${cellPhone.Price}"></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
-    <div id="two" th:each="cellPhone:${cellPhoneInventory}">
-      <ul>
-        <li>
-          <span th:text=${cellPhone.company}></span>
-        </li>
-      </ul>
-    </div>
-  </body>
+  </main>
   <script th:inline="javascript">
-    console.log('page hit')   
+    $(document).ready(function () {
+      $('#cellPhoneInventoryTable').DataTable({
+
+        "ordering": false,
+        "pagingType": "simple",
+        columnDefs: [{
+          targets: 4,
+          render: $.fn.dataTable.render.number(',', '.', 2, '$')
+        }]
+
+      });
+    });
   </script>
-</main>
+
+</body>
 
 </html>
