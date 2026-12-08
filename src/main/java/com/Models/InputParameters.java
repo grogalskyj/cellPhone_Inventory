@@ -38,6 +38,15 @@ public class InputParameters {
     setMaxStorage(cellPhones);
   }
 
+  public InputParameters(InputParametersDTO dto) {
+    this.Colors = dto.getColors();
+    this.Companies = dto.getCompanies();
+    this.Brands = dto.getModels();
+    this.maxPrice = dto.getMaxPrice();
+    this.maxStorageSpace = dto.getMaxStorageSpace();
+
+  }
+
   // #region getters/setters
   public List<String> getCompanies() {
 
@@ -60,6 +69,10 @@ public class InputParameters {
         associatedBrands.add(brand);
     }
     return associatedBrands;
+  }
+
+  public Map<String, List<String>> getCompanyBrandMap() {
+    return this.companyBrandMap;
   }
 
   public Integer getMaxStorageSpace() {
@@ -106,7 +119,8 @@ public class InputParameters {
     this.companyBrandMap = cellPhones.stream()
         .collect(Collectors.groupingBy(
             CellPhone::getCompany,
-            Collectors.mapping(CellPhone::getModel, Collectors.toList())));
+            Collectors.mapping(CellPhone::getModel,
+                Collectors.collectingAndThen(Collectors.toList(), list -> list.stream().distinct().toList()))));
 
   }
 
@@ -133,5 +147,19 @@ public class InputParameters {
   }
 
   //// #endregion getters/setters
+  ///
+  public List<CellPhone> filterInventory() {
+    CellPhoneInventory fullInventory = DataLoader._cellPhoneInventory;
+    List<CellPhone> cellPhones = fullInventory.getCellPhones();
+    List<CellPhone> filteredCellPhones = cellPhones.stream()
+        .filter(cellphone -> this.Companies.size() != 0 ? this.Companies.contains(cellphone.getCompany()) : true)
+        .filter(cellphone -> this.Brands.size() != 0 ? this.Brands.contains(cellphone.getModel()) : true)
+        .filter(cellphone -> this.Colors.size() != 0 ? this.Colors.contains(cellphone.getColor()) : true)
+        .filter(cellphone -> cellphone.getPrice() <= this.maxPrice)
+        .filter(cellPhone -> cellPhone.TryParseIntStorage() <= this.maxStorageSpace).toList();
+
+    return filteredCellPhones;
+
+  }
 
 }

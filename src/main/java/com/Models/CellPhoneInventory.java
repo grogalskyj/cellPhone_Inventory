@@ -4,6 +4,8 @@ import lombok.Data;
 import java.util.ArrayList;
 import java.util.List;
 
+import groovyjarjarpicocli.CommandLine.Help.TextTable.Cell;
+
 @Data
 public class CellPhoneInventory {
 
@@ -13,6 +15,11 @@ public class CellPhoneInventory {
 
     this.CellPhones = new ArrayList<CellPhone>();
 
+  }
+
+  public CellPhoneInventory(List<CellPhone> cellPhones) {
+
+    this.CellPhones = cellPhones;
   }
 
   public List<CellPhone> getCellPhones() {
@@ -28,5 +35,9 @@ public class CellPhoneInventory {
   public void addCellPhone(CellPhone cellPhone) {
     this.CellPhones.add(cellPhone);
   }
+
+  // public CellPhoneInventory filterCellPhoneInventory(InputParameters filters) {
+
+  // }
 
 }

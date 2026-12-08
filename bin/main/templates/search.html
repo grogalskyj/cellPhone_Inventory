@@ -1,31 +1,48 @@
 <html xmlns="https://www.w3.org/1999/xhtml/" xmlns:th=xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
   layout:decorate="~{layout.html}">
 <div th:fragment="search">
-  Search results here
+
 
   <div id="InputParameterWrapper">
     <div class="container text-center">
       <div class="row">
         <div class="col">
-          1 of 3
+          <label id="companySelectionLabel" for="companySelection" class="form-label">Select Phone Provider(s):</label>
+          <select id="companySelection" multiple="multiple" class="multipleSelect" style="width:100%">
+            <option th:each="company:${inputParameters.Companies}" th:value="${company}" th:text="${company}">
+
+          </select>
         </div>
         <div class="col-6">
           <label id="priceRangeLabel" for="priceRange" class="form-label">Maximum Price: $</label>
           <input type="range" class="form-range" th:min="${inputParameters.minPrice}"
-            th:max="${inputParameters.maxPrice}" step="100" onChange="setPriceRangeValue()" id="priceRange">
+            th:max="${inputParameters.maxPrice}" step="100" th:value="${inputParameters.maxPrice}"
+            onChange="setPriceRangeValue()" id="priceRange">
         </div>
         <div class="col">
-          3 of 3
+          <label id="colorSelectionLabel" for="colorSelection" class="form-label">Select Phone Color(s):</label>
+          <select id="colorSelection" multiple="multiple" class="multipleSelect" style="width:100%">
+            <option th:each="color:${inputParameters.Colors}" th:value="${color}" th:text="${color}">
+
+          </select>
         </div>
       </div>
       <div class="row">
         <div class="col">
-          1 of 3
+          <label id="modelSelectionLabel" for="modelSelection" class="form-label">Select Phone Brands:</label>
+          <select id="modelSelection" multiple="multiple" class="multipleSelect" style="width:100%">
+            <optgroup th:each="group:${inputParameters.companyBrandMap}" th:label="${group.key}">
+              <option th:each="item:${group.value}" th:value="${item}" th:text="${item}">
+              </option>
+            </optgroup>
+
+          </select>
         </div>
-        <div class="col-5">
+        <div class="col-6">
           <label id="storageSpaceLabel" for="storageSpaceRange" class="form-label">Maximum Storage Space:</label>
           <input type="range" class="form-range" th:min="${inputParameters.minStorageSpace}"
-            th:max="${inputParameters.maxStorageSpace}" step="100" onChange="setSpaceRangeValue()" id="spaceRange">
+            th:max="${inputParameters.maxStorageSpace}" step="100" th:value="${inputParameters.maxStorageSpace}"
+            onChange="setSpaceRangeValue()" id="spaceRange">
         </div>
         <div class="col">
           3 of 3
@@ -40,11 +57,76 @@
   <script>
     function setPriceRangeValue() {
       $("#priceRangeLabel").text("Maximum Price: $" + $("#priceRange").val());
+      applyFilter();
     }
 
     function setSpaceRangeValue() {
       $("#storageSpaceLabel").text("Maximum Storage Space: " + $("#spaceRange").val() + "GB");
+      applyFilter();
     }
+
+    $(document).ready(function () {
+      $('.multipleSelect').select2({
+        width: 'resolve'
+      });
+    });
+
+    $('.multipleSelect').on('select2:select select2:unselect', function (e) {
+      applyFilter();
+    });
+
+
+
+    function applyFilter() {
+      //grab lsit of filters out of multiple selects
+      let colors = $.map($('#colorSelection').select2('data'), function (color) { return color.id });
+      let phoneCompany = $.map($('#companySelection').select2('data'), function (company) { return company.id });
+      let phoneModel = $.map($('#modelSelection').select2('data'), function (model) { return model.id });
+      let maxPrice = $("#priceRange").val();
+      let maxStorageSpace = $("#spaceRange").val();
+
+      let inputFilters = {
+        Colors: colors,
+        Companies: phoneCompany,
+        Models: phoneModel,
+        maxPrice: maxPrice,
+        maxStorageSpace: maxStorageSpace
+      }
+      $.ajax({
+        type: "POST",
+        url: "/submit",
+        contentType: "application/json", // Required for @RequestBody
+        data: JSON.stringify(inputFilters),   // Convert JS object to JSON string
+        success: function (data) {
+          console.log(data);
+          debugger;
+          $("#cellPhoneInventoryWrapper").html(data);
+
+
+          $('#cellPhoneInventoryTable').DataTable({
+
+            "ordering": false,
+            "pagingType": "simple",
+            columnDefs: [{
+              targets: 4,
+              render: $.fn.dataTable.render.number(',', '.', 2, '$')
+            }]
+
+          });
+
+
+        },
+
+        error: function (xhr) {
+          console.error("Submission failed:", xhr.responseText);
+        }
+      });
+
+
+
+
+    }
+
   </script>
 </div>
 
