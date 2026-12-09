@@ -43,7 +43,7 @@ public class InputParameters {
     this.Companies = dto.getCompanies();
     this.Brands = dto.getModels();
     this.maxPrice = dto.getMaxPrice();
-    this.maxStorageSpace = dto.getMaxStorageSpace();
+    this.minStorageSpace = dto.getMinStorageSpace();
 
   }
 
@@ -83,11 +83,11 @@ public class InputParameters {
     return this.minStorageSpace;
   }
 
-  public double getMinPrice() {
+  public Double getMinPrice() {
     return this.minPrice;
   }
 
-  public double getMaxPrice() {
+  public Double getMaxPrice() {
     return this.maxPrice;
   }
 
@@ -126,13 +126,13 @@ public class InputParameters {
 
   public void setMaxPricing(List<CellPhone> cellPhones) {
     this.maxPrice = cellPhones.stream()
-        .mapToDouble(CellPhone::getPrice).max().orElseThrow(NoSuchElementException::new); // Or use .orElse(0.0)
+        .mapToDouble(CellPhone::getPrice).max().orElseThrow(NoSuchElementException::new);
 
   }
 
   public void setMinPricing(List<CellPhone> cellPhones) {
     this.minPrice = cellPhones.stream()
-        .mapToDouble(CellPhone::getPrice).min().orElseThrow(NoSuchElementException::new); // Or use .orElse(0.0)
+        .mapToDouble(CellPhone::getPrice).min().orElseThrow(NoSuchElementException::new);
 
   }
 
@@ -155,8 +155,10 @@ public class InputParameters {
         .filter(cellphone -> this.Companies.size() != 0 ? this.Companies.contains(cellphone.getCompany()) : true)
         .filter(cellphone -> this.Brands.size() != 0 ? this.Brands.contains(cellphone.getModel()) : true)
         .filter(cellphone -> this.Colors.size() != 0 ? this.Colors.contains(cellphone.getColor()) : true)
-        .filter(cellphone -> cellphone.getPrice() <= this.maxPrice)
-        .filter(cellPhone -> cellPhone.TryParseIntStorage() <= this.maxStorageSpace).toList();
+        .filter(cellphone -> this.maxPrice != null ? cellphone.getPrice() <= this.maxPrice : true)
+        .filter(
+            cellPhone -> this.minStorageSpace != null ? cellPhone.TryParseIntStorage() >= this.minStorageSpace : true)
+        .toList();
 
     return filteredCellPhones;
 

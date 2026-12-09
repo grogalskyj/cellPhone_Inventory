@@ -26,7 +26,7 @@ public class DataLoader {
         /// implemented based off this assumption
         ArrayList<CellPhone> cellPhoneInventory = new ArrayList<CellPhone>();
         while (fileScan.hasNextLine()) {
-          String[] line = fileScan.nextLine().split(",");
+          String[] line = fileScan.nextLine().trim().split(",");
           CellPhone cellPhone = new CellPhone(line[0], line[1], line[2], line[3], Double.valueOf(line[4]));
           cellPhoneInventory.add(cellPhone);
 
