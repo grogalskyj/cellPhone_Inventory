@@ -5,7 +5,7 @@ plugins {
 }
 
 group = 'com.example'
-version = 'testSnapshot.jar'
+version = 'testSnapshot_V3'
 
 java {
 	toolchain {
@@ -28,6 +28,10 @@ dependencies {
 		implementation 'org.webjars:bootstrap:5.3.8'
 
 		
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.compilerArgs.add('-parameters')
 }
 
 

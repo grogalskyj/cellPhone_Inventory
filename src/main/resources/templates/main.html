@@ -9,26 +9,23 @@
 <body>
   <div layout:fragment="main">
 
-    <!-- Partial View 1 -->
     <div th:replace="~{search :: search}"></div>
 
     <hr />
 
-    <!-- Partial View 2 -->
-    <div th:replace="~{tstindex :: results}"></div>
+    <div id="containerResults" style="margin-left:10%; margin-right:10%">
+      <div th:replace="~{results :: results}"></div>
+    </div>
 
     <script th:inline="javascript">
       $(document).ready(function () {
-        $('#cellPhoneInventoryTable').DataTable({
+        debugger;
+        renderInventory();
+        setPriceText();
+        setStorageText();
 
-          "ordering": false,
-          "pagingType": "simple",
-          columnDefs: [{
-            targets: 4,
-            render: $.fn.dataTable.render.number(',', '.', 2, '$')
-          }]
 
-        });
+        $("#cellPhoneInventoryTableWrapper").css("margin-left", "10%").css("margin-right", "10%");
       });
     </script>
   </div>

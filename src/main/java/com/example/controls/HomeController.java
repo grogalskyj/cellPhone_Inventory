@@ -55,7 +55,7 @@ public class HomeController {
 
     model.addAttribute("cellPhoneInventory", filteredCellPhones);
 
-    return "tstIndex :: results";
+    return "results :: results";
 
   }
 

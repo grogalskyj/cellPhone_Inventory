@@ -23,7 +23,10 @@
   <header>
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
       <a class="nav-link" th:href="@{/}">Home</a>
-      <a class="nav-link" th:href="@{/about}">About</a>
+      <a class="nav-link" th:href="@{/Compare}">Compare</a>
+      <a class="nav-link" th:href="@{/Financing}">Financing</a>
+      <a class="nav-link" th:href="@{/DocHub}">Document Hub</a>
+
     </nav>
   </header>
 
@@ -36,7 +39,39 @@
   <footer>
     <p>&copy; CORP LLC (all rights reserved)</p>
   </footer>
+  <script>
 
+    function setPriceText() {
+      $("#priceRangeLabel").text("Maximum Price: $" + $("#priceRange").val());
+    }
+
+    function setStorageText() {
+      $("#storageSpaceLabel").text("Minimum Storage Space: " + $("#spaceRange").val() + "GB");
+    }
+
+    function renderInventory(sortOrder = [
+      [4, 'asc'],
+      [2, 'asc'],
+      [0, 'asc'],
+      [1, 'asc'],
+      [3, 'asc']]) {
+      const columns = [{ 'name': 'companyColumn' }, { 'name': 'modelColumn' }, { 'name': 'storageSpaceColumn' }, { 'name': 'colorColumn' }, { 'name': 'priceColumn' }]
+      debugger;
+      $('#cellPhoneInventoryTable').DataTable({
+
+        order: sortOrder,
+        "pagingType": "simple",
+        columns: columns,
+        pageLength: 100,
+        columnDefs: [{
+          targets: 4,
+          render: $.fn.dataTable.render.number(',', '.', 2, '$')
+        }]
+
+      });
+    }
+
+  </script>
 
 
 </body>

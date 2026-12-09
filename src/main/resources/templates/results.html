@@ -10,12 +10,9 @@
 
     <div th:fragment="results">
 
-      <head>
-        <title>Cell Phone Inventory</title>
-      </head>
+      <div id="cellPhoneInventoryWrapper">
 
-      <div id="cellPhoneInventoryWrapper" style="margin:10%">
-        <table id="cellPhoneInventoryTable" class="display" style="width:100%">
+        <table id="cellPhoneInventoryTable" class="display">
           <thead>
             <tr>
               <th>Company</th>
@@ -37,22 +34,9 @@
           </tbody>
         </table>
       </div>
+
     </div>
   </main>
-  <script th:inline="javascript">
-    $(document).ready(function () {
-      $('#cellPhoneInventoryTable').DataTable({
-
-        "ordering": false,
-        "pagingType": "simple",
-        columnDefs: [{
-          targets: 4,
-          render: $.fn.dataTable.render.number(',', '.', 2, '$')
-        }]
-
-      });
-    });
-  </script>
 
 </body>
 

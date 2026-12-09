@@ -17,7 +17,7 @@
           <label id="priceRangeLabel" for="priceRange" class="form-label">Maximum Price: $</label>
           <input type="range" class="form-range" th:min="${inputParameters.minPrice}"
             th:max="${inputParameters.maxPrice}" step="100" th:value="${inputParameters.maxPrice}"
-            onChange="setPriceRangeValue()" id="priceRange">
+            onChange="priceFilterChanged()" id="priceRange">
         </div>
         <div class="col">
           <label id="colorSelectionLabel" for="colorSelection" class="form-label">Select Phone Color(s):</label>
@@ -41,93 +41,131 @@
         <div class="col-6">
           <label id="storageSpaceLabel" for="storageSpaceRange" class="form-label">Maximum Storage Space:</label>
           <input type="range" class="form-range" th:min="${inputParameters.minStorageSpace}"
-            th:max="${inputParameters.maxStorageSpace}" step="100" th:value="${inputParameters.maxStorageSpace}"
-            onChange="setSpaceRangeValue()" id="spaceRange">
+            th:max="${inputParameters.maxStorageSpace}" step="100" th:value="${inputParameters.minStorageSpace}"
+            onChange="storageSpaceFilterChanged()" id="spaceRange">
         </div>
         <div class="col">
-          3 of 3
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" id="priceFilterSwitch"
+              onchange="disableFilterOnSwitch(this)" checked>
+            <label class="form-check-label" for="priceFilterSwitch">Price Filter Enabled </label>
+          </div>
+          <div class="form-check form-switch">
+            <input class="form-check-input" type="checkbox" onchange="disableFilterOnSwitch(this)"
+              id="storageSpaceFilterSwitch" checked>
+            <label class="form-check-label" for="storageSpaceFilterSwitch">Storage Space Filter Enabled</label>
+          </div>
         </div>
       </div>
+
+
+
     </div>
 
-
-
-  </div>
-
-  <script>
-    function setPriceRangeValue() {
-      $("#priceRangeLabel").text("Maximum Price: $" + $("#priceRange").val());
-      applyFilter();
-    }
-
-    function setSpaceRangeValue() {
-      $("#storageSpaceLabel").text("Maximum Storage Space: " + $("#spaceRange").val() + "GB");
-      applyFilter();
-    }
-
-    $(document).ready(function () {
-      $('.multipleSelect').select2({
-        width: 'resolve'
-      });
-    });
-
-    $('.multipleSelect').on('select2:select select2:unselect', function (e) {
-      applyFilter();
-    });
-
-
-
-    function applyFilter() {
-      //grab lsit of filters out of multiple selects
-      let colors = $.map($('#colorSelection').select2('data'), function (color) { return color.id });
-      let phoneCompany = $.map($('#companySelection').select2('data'), function (company) { return company.id });
-      let phoneModel = $.map($('#modelSelection').select2('data'), function (model) { return model.id });
-      let maxPrice = $("#priceRange").val();
-      let maxStorageSpace = $("#spaceRange").val();
-
-      let inputFilters = {
-        Colors: colors,
-        Companies: phoneCompany,
-        Models: phoneModel,
-        maxPrice: maxPrice,
-        maxStorageSpace: maxStorageSpace
+    <script>
+      function priceFilterChanged() {
+        setPriceText();
+        applyFilter();
       }
-      $.ajax({
-        type: "POST",
-        url: "/submit",
-        contentType: "application/json", // Required for @RequestBody
-        data: JSON.stringify(inputFilters),   // Convert JS object to JSON string
-        success: function (data) {
-          console.log(data);
-          debugger;
-          $("#cellPhoneInventoryWrapper").html(data);
+
+      function storageSpaceFilterChanged() {
+        setStorageText();
+        applyFilter();
+      }
+
+      $(document).ready(function () {
+        $('.multipleSelect').select2({
+          width: 'resolve'
+        });
 
 
-          $('#cellPhoneInventoryTable').DataTable({
-
-            "ordering": false,
-            "pagingType": "simple",
-            columnDefs: [{
-              targets: 4,
-              render: $.fn.dataTable.render.number(',', '.', 2, '$')
-            }]
-
-          });
 
 
-        },
 
-        error: function (xhr) {
-          console.error("Submission failed:", xhr.responseText);
-        }
+
+      });
+
+      $('.multipleSelect').on('select2:select select2:unselect', function (e) {
+        applyFilter();
       });
 
 
 
 
-    }
 
-  </script>
-</div>
+      function applyFilter() {
+        //grab lsit of filters out of multiple selects
+        let colors = $.map($('#colorSelection').select2('data'), function (color) { return color.id });
+        let phoneCompany = $.map($('#companySelection').select2('data'), function (company) { return company.id });
+        let phoneModel = $.map($('#modelSelection').select2('data'), function (model) { return model.id });
+        let maxPrice = $("#priceFilterSwitch").is(":checked") ? $("#priceRange").val() : $("#priceRange").attr("max");
+        let minStorageSpace = $("#storageSpaceFilterSwitch").is(":checked") ? $("#spaceRange").val() : $("#spaceRange").attr("min");
+
+        let inputFilters = {
+          Colors: colors,
+          Companies: phoneCompany,
+          Models: phoneModel,
+          MaxPrice: maxPrice,
+          MinStorageSpace: minStorageSpace
+        }
+        debugger;
+        const columns = [{ 'name': 'companyColumn' }, { 'name': 'modelColumn' }, { 'name': 'storageSpaceColumn' }, { 'name': 'colorColumn' }, { 'name': 'priceColumn' }]
+
+        let fullOrder = [{ 'name': 'priceColumn', 'dir': 'asc' }, { 'name': 'storageSpaceColumn', 'dir': 'asc' }, { 'name': 'companyColumn', 'dir': 'asc' }, { 'name': 'modelColumn', 'dir': 'asc' }, { 'name': 'colorColumn', 'dir': 'asc' }] //original order of sort
+        if (colors.length == 0) {/// no color filter was inputted- remove from sort
+          fullOrder = fullOrder.filter(item => item.name !== 'colorColumn');
+        }
+        if (phoneCompany.length == 0) {
+          fullOrder = fullOrder.filter(item => item.name !== 'companyColumn');
+        }
+        if (phoneModel.length == 0) {
+          fullOrder = fullOrder.filter(item => item.name !== 'modelColumn');
+        }
+        if (!$("#storageSpaceFilterSwitch").is(":checked")) { ///remove filters if filter is checked
+          fullOrder = fullOrder.filter(item => item.name !== 'storageSpaceColumn');
+        }
+        if (!$("#priceFilterSwitch").is(":checked")) {
+          fullOrder = fullOrder.filter(item => item.name !== 'priceColumn');
+        }
+        console.log(fullOrder);
+        ///logging 'fullorder' to show orders being removed if no filter is used 
+
+        $.ajax({
+          type: "POST",
+          url: "/submit",
+          contentType: "application/json", // Required for @RequestBody
+          data: JSON.stringify(inputFilters),   // Convert JS object to JSON string
+          success: function (data) {
+            $("#cellPhoneInventoryWrapper").html(data);
+            renderInventory(fullOrder);
+
+
+          },
+
+          error: function (xhr) {
+            console.error("Submission failed:", xhr.responseText);
+          }
+        });
+
+      }
+
+      function disableFilterOnSwitch(el) {
+        debugger;
+        ///a bit hacky since it relies on the id names not changing
+        if ($(el).prop("checked")) {
+          $(el).attr("id") == "priceFilterSwitch" ? $("#priceRange").removeAttr("disabled") : $("#spaceRange").removeAttr("disabled");
+        } else {
+          $(el).attr("id") == "priceFilterSwitch" ? $("#priceRange").prop('disabled', true) : $("#spaceRange").prop('disabled', true);
+        }
+        applyFilter();
+
+      }
+
+
+
+
+
+    </script>
+  </div>
 
 </html>
